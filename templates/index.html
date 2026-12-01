@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}首页 - 社区平台{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <form method="GET" action="{{ url_for('index') }}" style="display:flex; gap:8px;">
+            <input type="text" name="q" placeholder="搜索帖子标题或内容..." value="{{ request.args.get('q', '') }}" style="margin:0;">
+            <button type="submit">搜索</button>
+        </form>
+    </div>
+
+    {% if current_user.is_authenticated %}
+    <div class="card">
+        <h3 style="margin-top:0;">发布新帖</h3>
+        <form method="POST" action="{{ url_for('create_post') }}" enctype="multipart/form-data">
+            <input type="text" name="title" placeholder="标题" required>
+            <textarea name="content" placeholder="内容" required></textarea>
+            <label class="muted">图片：<input type="file" name="image" accept="image/*"></label>
+            <label class="muted">文件：<input type="file" name="file"></label>
+            <button type="submit">发布</button>
+        </form>
+    </div>
+    {% endif %}
+
+    {% for post in posts %}
+        <div class="card">
+            <h3 style="margin:0 0 6px;"><a href="{{ url_for('post_detail', post_id=post.id) }}" style="color:#2d3e50;">{{ post.title }}</a></h3>
+            <p style="margin:6px 0;">{{ post.content[:120] }}{% if post.content|length > 120 %}...{% endif %}</p>
+            {% if post.image_path %}
+                <img class="post-img" src="{{ url_for('static', filename='uploads/' + post.image_path) }}" alt="图片">
+            {% endif %}
+            <p class="muted">
+                {{ post.author.username }} · {{ post.timestamp.strftime('%Y-%m-%d %H:%M') }}
+                · {{ post.comments|length }} 条评论
+            </p>
+            <button class="btn-sm" onclick="sharePost({{ post.id }})">一键分享</button>
+        </div>
+    {% else %}
+        <div class="card muted">还没有帖子，快来发布第一条吧！</div>
+    {% endfor %}
+
+    <script>
+        function sharePost(postId) {
+            fetch(`/share/${postId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (navigator.share) {
+                        navigator.share({ title: data.title, text: data.text, url: data.url }).catch(() => {});
+                    } else {
+                        navigator.clipboard.writeText(data.text).then(() => alert('分享链接已复制：' + data.url));
+                    }
+                });
+        }
+    </script>
+{% endblock %}

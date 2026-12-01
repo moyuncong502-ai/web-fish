@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}个人中心 - 社区平台{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h3 style="margin-top:0;">个人资料</h3>
+        <p>
+            <img class="avatar-sm" style="width:72px;height:72px;" src="{{ url_for('static', filename='uploads/' + (current_user.avatar or 'default_avatar.png')) }}" alt="头像">
+        </p>
+        <p>用户名：<strong>{{ current_user.username }}</strong></p>
+        <p class="muted">注册时间：{{ current_user.join_date.strftime('%Y-%m-%d') }}</p>
+        <p class="muted">发帖数：{{ current_user.posts|length }}</p>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top:0;">修改头像</h3>
+        <form method="POST" action="{{ url_for('profile') }}" enctype="multipart/form-data">
+            <input type="file" name="avatar" accept="image/*" required>
+            <button type="submit">上传头像</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top:0;">修改密码</h3>
+        <form method="POST" action="{{ url_for('profile') }}">
+            <input type="password" name="new_password" placeholder="输入新密码" required>
+            <button type="submit">更新密码</button>
+        </form>
+    </div>
+{% endblock %}

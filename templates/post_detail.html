@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} - 社区平台{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2 style="margin-top:0;">{{ post.title }}</h2>
+        <p class="muted">
+            {{ post.author.username }} · {{ post.timestamp.strftime('%Y-%m-%d %H:%M') }}
+        </p>
+        <p style="white-space:pre-wrap;">{{ post.content }}</p>
+
+        {% if post.image_path %}
+            <img class="post-img" src="{{ url_for('static', filename='uploads/' + post.image_path) }}" alt="图片">
+        {% endif %}
+
+        {% if post.file_path %}
+            <p>附件：<a href="{{ url_for('static', filename='uploads/' + post.file_path) }}" download>{{ post.file_path }}</a></p>
+        {% endif %}
+
+        <button class="btn-sm" onclick="sharePost({{ post.id }})">一键分享</button>
+        <a href="{{ url_for('index') }}" class="btn-sm" style="margin-left:8px; color:#2d7ef7;">← 返回首页</a>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top:0;">评论 ({{ post.comments|length }})</h3>
+
+        {% if current_user.is_authenticated %}
+        <form method="POST" action="{{ url_for('add_comment', post_id=post.id) }}">
+            <textarea name="text" placeholder="写下你的评论..." required></textarea>
+            <button type="submit">发表评论</button>
+        </form>
+        {% else %}
+            <p class="muted"><a href="{{ url_for('login') }}">登录</a> 后才能评论。</p>
+        {% endif %}
+
+        <hr style="border:none; border-top:1px solid #eee; margin:16px 0;">
+
+        {% for c in post.comments|sort(attribute='timestamp', reverse=True) %}
+            <div style="margin-bottom:12px;">
+                <p style="margin:0 0 4px; font-weight:600;">{{ c.author.username }}
+                    <span class="muted">{{ c.timestamp.strftime('%Y-%m-%d %H:%M') }}</span>
+                </p>
+                <p style="margin:0; white-space:pre-wrap;">{{ c.text }}</p>
+            </div>
+        {% else %}
+            <p class="muted">暂无评论，来抢沙发～</p>
+        {% endfor %}
+    </div>
+
+    <script>
+        function sharePost(postId) {
+            fetch(`/share/${postId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (navigator.share) {
+                        navigator.share({ title: data.title, text: data.text, url: data.url }).catch(() => {});
+                    } else {
+                        navigator.clipboard.writeText(data.text).then(() => alert('分享链接已复制：' + data.url));
+                    }
+                });
+        }
+    </script>
+{% endblock %}

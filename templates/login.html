@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}登录 - 社区平台{% endblock %}
+
+{% block content %}
+    <div class="card" style="max-width:400px; margin:40px auto;">
+        <h3 style="margin-top:0;">登录</h3>
+        <form method="POST" action="{{ url_for('login') }}">
+            <input type="text" name="username" placeholder="用户名" required>
+            <input type="password" name="password" placeholder="密码" required>
+            <button type="submit" style="width:100%;">登录</button>
+        </form>
+        <p class="muted" style="text-align:center; margin-top:12px;">
+            还没有账号？<a href="{{ url_for('register') }}">去注册</a>
+        </p>
+    </div>
+{% endblock %}
